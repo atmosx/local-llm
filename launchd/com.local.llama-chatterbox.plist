@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.local.llama-tts</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/local/bin/llama-server</string>
+
+        <string>-hf</string>
+        <string>LiquidAI/LFM3-Audio-2B-GGUF:Q8_0</string>
+
+        <string>--metrics</string>
+        <string>--spec-default</string>
+
+        <string>--alias</string>
+        <string>lfm3-greek-tts</string>
+
+        <string>--tts-lang</string>
+        <string>el</string>
+
+        <string>--tts-voice</string>
+        <string>female</string>
+
+        <string>--host</string>
+        <string>192.168.102.67</string>
+
+        <string>--port</string>
+        <string>9932</string>
+
+        <string>-c</string>
+        <string>4096</string>
+
+        <string>-lv</string>
+        <string>2</string>
+
+        <string>--api-key</string>
+        <string>HERE_GOES_THE_API_KEY</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/llama-tts.stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/tmp/llama-tts.stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>HF_HUB_CACHE</key>
+        <string>/opt/local/var/huggingface</string>
+    </dict>
+</dict>
+</plist>
+
