@@ -32,7 +32,7 @@ Create the LaunchAgents directory if necessary:
 mkdir -p ~/Library/LaunchAgents
 ```
 
-Create `~/Library/LaunchAgents/com.local.llama-qwen.plist` with the following contents. Replace `REPLACE_WITH_API_KEY` with the server API key before loading it.
+Create `~/Library/LaunchAgents/com.local.llama-chatterbox.plist` with the following contents. Replace `REPLACE_WITH_API_KEY` with the server API key before loading it.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,7 +41,7 @@ Create `~/Library/LaunchAgents/com.local.llama-qwen.plist` with the following co
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.local.llama-qwen</string>
+    <string>com.local.llama-chatterbox</string>
 
     <key>ProgramArguments</key>
     <array>
@@ -52,7 +52,7 @@ Create `~/Library/LaunchAgents/com.local.llama-qwen.plist` with the following co
         <string>-hfd</string>
         <string>ggml-org/Qwen3.8-27B-GGUF:Q4_0</string>
         <string>--alias</string>
-        <string>qwen3.8-27b</string>
+        <string>chatterbox3.8-27b</string>
         <string>--metrics</string>
         <string>--spec-default</string>
         <string>--spec-type</string>
@@ -78,9 +78,9 @@ Create `~/Library/LaunchAgents/com.local.llama-qwen.plist` with the following co
     <string>Interactive</string>
 
     <key>StandardOutPath</key>
-    <string>/tmp/llama-qwen.stdout.log</string>
+    <string>/tmp/llama-chatterbox.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/llama-qwen.stderr.log</string>
+    <string>/tmp/llama-chatterbox.stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>
@@ -94,20 +94,20 @@ Create `~/Library/LaunchAgents/com.local.llama-qwen.plist` with the following co
 Restrict access because the property list contains the API key, then validate it:
 
 ```bash
-chmod 600 ~/Library/LaunchAgents/com.local.llama-qwen.plist
-plutil -lint ~/Library/LaunchAgents/com.local.llama-qwen.plist
+chmod 600 ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+plutil -lint ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
 ```
 
 Load the service:
 
 ```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
 ```
 
 The initial model download can take some time. Follow the logs to monitor progress:
 
 ```bash
-tail -f /tmp/llama-qwen.stderr.log /tmp/llama-qwen.stdout.log
+tail -f /tmp/llama-chatterbox.stderr.log /tmp/llama-chatterbox.stdout.log
 ```
 
 ## Verify the Service
@@ -115,7 +115,7 @@ tail -f /tmp/llama-qwen.stderr.log /tmp/llama-qwen.stdout.log
 Inspect the LaunchAgent:
 
 ```bash
-launchctl print gui/$(id -u)/com.local.llama-qwen
+launchctl print gui/$(id -u)/com.local.llama-chatterbox
 ```
 
 Test the OpenAI-compatible models endpoint from a machine that can reach the Mac:
@@ -137,19 +137,19 @@ http://192.168.x.x:9931/metrics
 Restart the service after changing its configuration:
 
 ```bash
-launchctl kickstart -k gui/$(id -u)/com.local.llama-qwen
+launchctl kickstart -k gui/$(id -u)/com.local.llama-chatterbox
 ```
 
 Stop and unload it:
 
 ```bash
-launchctl bootout gui/$(id -u)/com.local.llama-qwen
+launchctl bootout gui/$(id -u)/com.local.llama-chatterbox
 ```
 
 Load it again:
 
 ```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
 ```
 
 ## Updating the Configuration
@@ -157,15 +157,15 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen.pli
 After editing the property list, validate and reload it so `launchd` sees all changes:
 
 ```bash
-plutil -lint ~/Library/LaunchAgents/com.local.llama-qwen.plist
-launchctl bootout gui/$(id -u)/com.local.llama-qwen 2>/dev/null || true
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen.plist
+plutil -lint ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+launchctl bootout gui/$(id -u)/com.local.llama-chatterbox 2>/dev/null || true
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
 ```
 
 ## Troubleshooting
 
 - **`Bootstrap failed: 5: Input/output error`**: the agent may already be loaded. Run `bootout`, then `bootstrap` again.
-- **The process repeatedly exits**: inspect both files in `/tmp/llama-qwen.*.log` and verify the command-line options are supported by the installed `llama.cpp` version.
+- **The process repeatedly exits**: inspect both files in `/tmp/llama-chatterbox.*.log` and verify the command-line options are supported by the installed `llama.cpp` version.
 - **Cannot bind the address**: confirm `192.168.x.x` is assigned to the Mac, or change `--host` to the correct address. Use `127.0.0.1` for local-only access or `0.0.0.0` for all interfaces.
 - **Clients cannot connect**: check the macOS firewall, network routing, port `9931`, and whether the server is listening with `lsof -nP -iTCP:9931 -sTCP:LISTEN`.
 - **Model access fails**: verify the repository names, network access, available disk space, and any Hugging Face credentials required for the models.
@@ -183,8 +183,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen.pli
 Unload the LaunchAgent and remove its property list:
 
 ```bash
-launchctl bootout gui/$(id -u)/com.local.llama-qwen 2>/dev/null || true
-rm ~/Library/LaunchAgents/com.local.llama-qwen.plist
+launchctl bootout gui/$(id -u)/com.local.llama-chatterbox 2>/dev/null || true
+rm ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
 ```
 
 The log files in `/tmp` are temporary and may be removed separately if desired.
