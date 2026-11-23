@@ -1,6 +1,15 @@
-# Qwen 3.8 27B llama.cpp LaunchAgent for macOS
+# Local LLM llama.cpp LaunchAgents for macOS
 
-This guide runs a `llama.cpp` server as a per-user macOS LaunchAgent. The server starts when the user logs in and is restarted by `launchd` if it exits.
+This repository provides `llama.cpp` server configurations run as per-user macOS LaunchAgents. The active service starts when the user logs in and is restarted by `launchd` if it exits.
+
+## Available LaunchAgents
+
+| File | Label | Model | Alias | Port |
+| --- | --- | --- | --- | --- |
+| `launchd/com.local.llama-qwen.plist` | `com.local.llama-qwen` | `ggml-org/Qwen3.8-27B-GGUF:Q4_K_M` | `qwen3.8-27b` | `9931` |
+| `launchd/com.local.llama-qwen3.5-9b.plist` | `com.local.llama-qwen3.5-9b` | `lmstudio-community/Qwen3.5-9B-GGUF:Q4_K_M` | `qwen3.5-9b` | `9931` |
+| `launchd/com.local.llama-devstral.plist` | `com.local.llama-devstral` | `lmstudio-community/Devstral-Small-2-24B-Instruct-2512-GGUF:Q4_K_M` | `devstral-small-2-24b` | `9931` |
+| `launchd/com.local.llama-chatterbox.plist` | `com.local.llama-tts` | `LiquidAI/LFM3-Audio-2B-GGUF:Q8_0` | `lfm3-greek-tts` | `9932` |
 
 ## Prerequisites
 
@@ -32,7 +41,9 @@ Create the LaunchAgents directory if necessary:
 mkdir -p ~/Library/LaunchAgents
 ```
 
-Create `~/Library/LaunchAgents/com.local.llama-chatterbox.plist` with the following contents. Replace `REPLACE_WITH_API_KEY` with the server API key before loading it.
+Copy the desired `.plist` file from `launchd/` (or create `~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist`) and update `--host` and `--api-key` before loading it.
+
+For example, using `launchd/com.local.llama-qwen3.5-9b.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,22 +52,27 @@ Create `~/Library/LaunchAgents/com.local.llama-chatterbox.plist` with the follow
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.local.llama-chatterbox</string>
+    <string>com.local.llama-qwen3.5-9b</string>
 
     <key>ProgramArguments</key>
     <array>
         <string>/opt/local/bin/llama</string>
         <string>server</string>
+        <string>--ctx-size</string>
+        <string>65536</string>
+        <string>--parallel</string>
+        <string>1</string>
+        <string>--n-predict</string>
+        <string>16384</string>
+        <string>--flash-attn</string>
+        <string>on</string>
+        <string>--gpu-layers</string>
+        <string>all</string>
         <string>-hf</string>
-        <string>ggml-org/Qwen3.8-27B-GGUF:Q4_K_M</string>
-        <string>-hfd</string>
-        <string>ggml-org/Qwen3.8-27B-GGUF:Q4_0</string>
+        <string>lmstudio-community/Qwen3.5-9B-GGUF:Q4_K_M</string>
         <string>--alias</string>
-        <string>chatterbox3.8-27b</string>
+        <string>qwen3.5-9b</string>
         <string>--metrics</string>
-        <string>--spec-default</string>
-        <string>--spec-type</string>
-        <string>draft-mtp</string>
         <string>--reasoning-preserve</string>
         <string>--host</string>
         <string>192.168.x.x</string>
@@ -78,9 +94,9 @@ Create `~/Library/LaunchAgents/com.local.llama-chatterbox.plist` with the follow
     <string>Interactive</string>
 
     <key>StandardOutPath</key>
-    <string>/tmp/llama-chatterbox.stdout.log</string>
+    <string>/tmp/llama-qwen3.5-9b.stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/tmp/llama-chatterbox.stderr.log</string>
+    <string>/tmp/llama-qwen3.5-9b.stderr.log</string>
 
     <key>EnvironmentVariables</key>
     <dict>
@@ -94,20 +110,20 @@ Create `~/Library/LaunchAgents/com.local.llama-chatterbox.plist` with the follow
 Restrict access because the property list contains the API key, then validate it:
 
 ```bash
-chmod 600 ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
-plutil -lint ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+chmod 600 ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
+plutil -lint ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
 ```
 
 Load the service:
 
 ```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
 ```
 
 The initial model download can take some time. Follow the logs to monitor progress:
 
 ```bash
-tail -f /tmp/llama-chatterbox.stderr.log /tmp/llama-chatterbox.stdout.log
+tail -f /tmp/llama-qwen3.5-9b.stderr.log /tmp/llama-qwen3.5-9b.stdout.log
 ```
 
 ## Verify the Service
@@ -115,7 +131,7 @@ tail -f /tmp/llama-chatterbox.stderr.log /tmp/llama-chatterbox.stdout.log
 Inspect the LaunchAgent:
 
 ```bash
-launchctl print gui/$(id -u)/com.local.llama-chatterbox
+launchctl print gui/$(id -u)/com.local.llama-qwen3.5-9b
 ```
 
 Test the OpenAI-compatible models endpoint from a machine that can reach the Mac:
@@ -137,19 +153,19 @@ http://192.168.x.x:9931/metrics
 Restart the service after changing its configuration:
 
 ```bash
-launchctl kickstart -k gui/$(id -u)/com.local.llama-chatterbox
+launchctl kickstart -k gui/$(id -u)/com.local.llama-qwen3.5-9b
 ```
 
 Stop and unload it:
 
 ```bash
-launchctl bootout gui/$(id -u)/com.local.llama-chatterbox
+launchctl bootout gui/$(id -u)/com.local.llama-qwen3.5-9b
 ```
 
 Load it again:
 
 ```bash
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
 ```
 
 ## Updating the Configuration
@@ -157,15 +173,15 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterb
 After editing the property list, validate and reload it so `launchd` sees all changes:
 
 ```bash
-plutil -lint ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
-launchctl bootout gui/$(id -u)/com.local.llama-chatterbox 2>/dev/null || true
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+plutil -lint ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
+launchctl bootout gui/$(id -u)/com.local.llama-qwen3.5-9b 2>/dev/null || true
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
 ```
 
 ## Troubleshooting
 
 - **`Bootstrap failed: 5: Input/output error`**: the agent may already be loaded. Run `bootout`, then `bootstrap` again.
-- **The process repeatedly exits**: inspect both files in `/tmp/llama-chatterbox.*.log` and verify the command-line options are supported by the installed `llama.cpp` version.
+- **The process repeatedly exits**: inspect both files in `/tmp/llama-*.log` and verify the command-line options are supported by the installed `llama.cpp` version.
 - **Cannot bind the address**: confirm `192.168.x.x` is assigned to the Mac, or change `--host` to the correct address. Use `127.0.0.1` for local-only access or `0.0.0.0` for all interfaces.
 - **Clients cannot connect**: check the macOS firewall, network routing, port `9931`, and whether the server is listening with `lsof -nP -iTCP:9931 -sTCP:LISTEN`.
 - **Model access fails**: verify the repository names, network access, available disk space, and any Hugging Face credentials required for the models.
@@ -183,8 +199,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local.llama-chatterb
 Unload the LaunchAgent and remove its property list:
 
 ```bash
-launchctl bootout gui/$(id -u)/com.local.llama-chatterbox 2>/dev/null || true
-rm ~/Library/LaunchAgents/com.local.llama-chatterbox.plist
+launchctl bootout gui/$(id -u)/com.local.llama-qwen3.5-9b 2>/dev/null || true
+rm ~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist
 ```
 
 The log files in `/tmp` are temporary and may be removed separately if desired.
