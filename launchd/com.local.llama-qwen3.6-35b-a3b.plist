@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.local.llama-qwen3.6-35b-a3b</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/local/bin/llama</string>
+        <string>server</string>
+
+        <!-- 35B total / 3B active MoE, Q4_K_M = 21.2 GB -->
+        <string>--hf-repo</string>
+        <string>lmstudio-community/Qwen3.6-35B-A3B-GGUF:Q4_K_M</string>
+
+        <string>--alias</string>
+        <string>qwen3.6-35b-a3b</string>
+
+        <!-- 32k is plenty for batch CSV work; raise to 65536 only if needed -->
+        <string>--ctx-size</string>
+        <string>32768</string>
+
+        <string>--parallel</string>
+        <string>1</string>
+        <string>--kv-unified</string>
+
+        <string>--n-predict</string>
+        <string>16384</string>
+
+        <string>--flash-attn</string>
+        <string>on</string>
+
+        <string>--gpu-layers</string>
+        <string>all</string>
+
+        <!-- do not silently shrink ctx to fit; fail loudly instead -->
+        <string>--fit</string>
+        <string>off</string>
+
+        <!-- q8_0 KV: ~half the cache RAM, needs flash-attn (which is on) -->
+        <string>--cache-type-k</string>
+        <string>q8_0</string>
+        <string>--cache-type-v</string>
+        <string>q8_0</string>
+
+        <!-- the agent-loop latency fix: reuse unchanged prompt prefix -->
+        <string>--cache-reuse</string>
+        <string>256</string>
+        <string>--cache-ram</string>
+        <string>2048</string>
+
+        <string>--jinja</string>
+        <string>--reasoning-preserve</string>
+        <string>--metrics</string>
+
+        <string>--host</string>
+        <string>192.168.102.67</string>
+
+        <string>--port</string>
+        <string>9933</string>
+
+        <string>-lv</string>
+        <string>3</string>
+
+        <string>--api-key-file</string>
+        <string>/Users/YOURUSER/.config/llama/qwen36.key</string>
+    </array>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+
+    <key>ProcessType</key>
+    <string>Interactive</string>
+
+    <key>StandardOutPath</key>
+    <string>/tmp/llama-qwen3.6-35b-a3b.stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/llama-qwen3.6-35b-a3b.stderr.log</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>
