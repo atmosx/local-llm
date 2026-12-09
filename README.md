@@ -1,15 +1,22 @@
 # Local LLM llama.cpp LaunchAgents for macOS
 
-This repository provides `llama.cpp` server configurations run as per-user macOS LaunchAgents. The active service starts when the user logs in and is restarted by `launchd` if it exits.
+This repository provides `llama.cpp` server configurations for per-user macOS LaunchAgents, plus a `llama-swap` configuration for selecting models through one endpoint.
 
 ## Available LaunchAgents
 
 | File | Label | Model | Alias | Port |
 | --- | --- | --- | --- | --- |
-| `launchd/com.local.llama-qwen.plist` | `com.local.llama-qwen` | `ggml-org/Qwen3.8-27B-GGUF:Q4_K_M` | `qwen3.8-27b` | `9931` |
+| `launchd/com.local.llama-qwen3.8-27b.plist` | `com.local.llama-qwen` | `ggml-org/Qwen3.8-27B-GGUF:Q4_K_M` | `qwen3.8-27b` | `9931` |
+| `launchd/com.local.llama-qwen3.6-35b-a3b.plist` | `com.local.llama-qwen3.6-35b-a3b` | `lmstudio-community/Qwen3.6-35B-A3B-GGUF:Q4_K_M` | `qwen3.6-35b-a3b` | `9933` |
 | `launchd/com.local.llama-qwen3.5-9b.plist` | `com.local.llama-qwen3.5-9b` | `lmstudio-community/Qwen3.5-9B-GGUF:Q4_K_M` | `qwen3.5-9b` | `9931` |
 | `launchd/com.local.llama-devstral.plist` | `com.local.llama-devstral` | `lmstudio-community/Devstral-Small-2-24B-Instruct-2512-GGUF:Q4_K_M` | `devstral-small-2-24b` | `9931` |
 | `launchd/com.local.llama-chatterbox.plist` | `com.local.llama-tts` | `LiquidAI/LFM3-Audio-2B-GGUF:Q8_0` | `lfm3-greek-tts` | `9932` |
+
+## Model switching with llama-swap
+
+`llama-swap/llama-swap.yaml` defines `qwen3.6-35b-a3b`, `qwen3.8-27b`, and `qwen3.5-9b` behind a single OpenAI-compatible endpoint. Install `llama-swap` at `/opt/local/bin/llama-swap`, then edit the YAML: replace `/Users/YOU/models/` with your GGUF paths, set the server `--host` addresses, and replace `sk-local-REPLACE_ME` with a private API key. The backend ports start at `9940`; the example frontend listens on `192.168.102.67:9292`.
+
+`llama-swap/com.local.llama-swap.plist` is a **ProgramArguments fragment**, not a complete LaunchAgent. Embed it in a valid plist (with a `Label` and `RunAtLoad`), fix the `-config` path to point to `llama-swap/llama-swap.yaml`, and adjust `-listen` to your address. Install and load it using the LaunchAgent steps below. Use the frontend URL and a model alias in your client; do not run standalone agents for the same models concurrently unless you intend to use additional memory. Keep the YAML private because it contains the API key.
 
 ## Prerequisites
 
@@ -41,7 +48,7 @@ Create the LaunchAgents directory if necessary:
 mkdir -p ~/Library/LaunchAgents
 ```
 
-Copy the desired `.plist` file from `launchd/` (or create `~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist`) and update `--host` and `--api-key` before loading it.
+Copy the desired `.plist` file from `launchd/` (or create `~/Library/LaunchAgents/com.local.llama-qwen3.5-9b.plist`) and update `--host` and the API-key setting before loading it. The 3.6 agent uses `--api-key-file`: create the referenced key file with restricted permissions and update its path.
 
 For example, using `launchd/com.local.llama-qwen3.5-9b.plist`:
 
