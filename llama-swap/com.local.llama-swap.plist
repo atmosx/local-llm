@@ -1,0 +1,9 @@
+<key>ProgramArguments</key>
+<array>
+    <string>/opt/local/bin/llama-swap</string>
+    <string>-config</string>
+    <string>/Users/YOU/Local/Projects/local-llm/llama-swap.yaml</string>
+    <string>-listen</string>
+    <string>192.168.102.67:9292</string>
+</array>
+

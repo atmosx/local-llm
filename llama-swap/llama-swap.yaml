@@ -1,0 +1,64 @@
+healthCheckTimeout: 600      # first load of 21 GB is slow; 600 s is generous
+logLevel: info
+startPort: 9940              # ${PORT} allocation starts here; avoids 9931/9932
+apiKeys:
+  - sk-local-REPLACE_ME      # llama-swap enforces it; drop --api-key from cmds
+
+models:
+  "qwen3.6-35b-a3b":
+    ttl: 0                   # resident default; never evict on idle
+    cmd: |
+      /opt/local/bin/llama server --port ${PORT} \
+        -m /Users/YOU/models/Qwen3.6-35B-A3B-Q4_K_M.gguf \
+        --alias qwen3.6-35b-a3b \
+        --ctx-size 32768 --parallel 1 --kv-unified \
+        --flash-attn on --gpu-layers all --fit off \
+        --cache-type-k q8_0 --cache-type-v q8_0 \
+        --cache-reuse 256 --cache-ram 2048 \
+        --jinja --reasoning-preserve --metrics \
+        --host 192.168.102.67
+
+  "qwen3.8-27b":
+    ttl: 900
+    cmd: |
+      /opt/local/bin/llama server --port ${PORT} \
+        -m /Users/YOU/models/Qwen3.8-27B-Q4_K_M.gguf \
+        --alias qwen3.8-27b \
+        --ctx-size 32768 --parallel 1 --kv-unified \
+        --flash-attn on --gpu-layers all --fit off \
+        --cache-type-k q8_0 --cache-type-v q8_0 \
+        --cache-reuse 256 \
+        --jinja --reasoning-preserve --metrics \
+        --host 192.168.102.67
+
+  # "devstral-small-2-24b":
+  #   ttl: 900
+  #   cmd: |
+  #     /opt/local/bin/llama server --port ${PORT} \
+  #       -m /Users/YOU/models/Devstral-Small-2-24B-Q4_K_M.gguf \
+  #       --alias devstral-small-2-24b \
+  #       --ctx-size 32768 --parallel 1 --kv-unified \
+  #       --flash-attn on --gpu-layers all --fit off \
+  #       --cache-type-k q8_0 --cache-type-v q8_0 \
+  #       --jinja --metrics --host 192.168.102.67
+
+  "qwen3.5-9b":
+    ttl: 1800                # cheap to keep; your agent's favourite
+    cmd: |
+      /opt/local/bin/llama server --port ${PORT} \
+        -m /Users/YOU/models/Qwen3.5-9B-Q4_K_M.gguf \
+        --alias qwen3.5-9b \
+        --ctx-size 32768 --parallel 1 --kv-unified \
+        --flash-attn on --gpu-layers all --fit off \
+        --cache-type-k q8_0 --cache-type-v q8_0 \
+        --jinja --reasoning-preserve --metrics \
+        --host 192.168.102.67
+
+  # "lfm3-greek-tts":
+  #   ttl: 300
+  #   cmd: |
+  #     /opt/local/bin/llama server --port ${PORT} \
+  #       -m /Users/YOU/models/LFM3-Audio-2B-Q8_0.gguf \
+  #       --alias lfm3-greek-tts \
+  #       --ctx-size 8192 --parallel 1 --gpu-layers all \
+  #       --host 192.168.102.67
